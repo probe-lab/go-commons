@@ -16,7 +16,7 @@ Import the packages you need, for example `github.com/probe-lab/go-commons/cli` 
 | Package | Provides |
 |---|---|
 | `cli` | Root command with logging, telemetry, banner and graceful shutdown; Postgres, ClickHouse and health flags |
-| `db` | Postgres and ClickHouse connections, migrations, batch inserts |
+| `db` | Postgres, ClickHouse and SQLite connections, migrations, batch inserts |
 | `file` | Atomic file writes: a reader never sees a partial file |
 | `http` | HTTP client, server, middleware, JSON responses |
 | `grpc` | gRPC server with health checks, panic recovery and rate limiting |
@@ -24,6 +24,12 @@ Import the packages you need, for example `github.com/probe-lab/go-commons/cli` 
 | `tele` | Metrics and traces with OpenTelemetry |
 | `p2p`, `maddr` | Bootstrap lists and protocol IDs per network; multiaddr helpers |
 | `ptr` | Pointer helper |
+
+### SQLite
+
+`db.DefaultSQLiteConfig(path).OpenAndPing(ctx)` opens a database file with OpenTelemetry instrumentation. The default turns on foreign keys and sets a busy timeout of 5 seconds. `db.DefaultSQLiteMigrationsConfig()` returns a config whose `Apply(ctx, handle, fs)` applies the migration files of an `fs.FS`, such as an `embed.FS`, and leaves the handle open. Give each set of migrations its own `MigrationsTable` to keep several sets in one database.
+
+The driver is `modernc.org/sqlite`, so a tool built with `CGO_ENABLED=0` can use it. Every program that imports `db` links it: on linux/amd64 the binary grows by about 4 MB with `-ldflags='-s -w'` and by about 6 MB without.
 
 ## Configuration
 

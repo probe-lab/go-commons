@@ -1,5 +1,22 @@
 // Package db provides database connectivity and batch insertion utilities
-// for ClickHouse and PostgreSQL.
+// for ClickHouse and PostgreSQL, and connectivity for SQLite.
+//
+// # SQLite
+//
+// [SQLiteConfig.OpenAndPing] opens a database file with modernc.org/sqlite,
+// which needs no cgo. [SQLiteMigrationsConfig.Apply] applies the migration
+// files of an [io/fs.FS] and leaves the handle open:
+//
+//	//go:embed migrations/*.sql
+//	var migrations embed.FS
+//
+//	handle, err := db.DefaultSQLiteConfig("data/nebula.db").OpenAndPing(ctx)
+//	if err != nil { ... }
+//	defer handle.Close()
+//
+//	mcfg := db.DefaultSQLiteMigrationsConfig()
+//	mcfg.MigrationsTable = "nebula_migrations"
+//	if err := mcfg.Apply(ctx, handle, migrations); err != nil { ... }
 //
 // # ClickHouse Batch Insertion
 //
